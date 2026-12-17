@@ -65,7 +65,7 @@ derived <- function(b,P,counts){
   P <- (P+t(P))/2
   v <- diag(P)
   eig <- sort(eigen(P,symmetric=TRUE,only.values=TRUE)$values)
-  if(min(eig)<-1e-8*max(1,max(abs(eig))))
+  if (min(eig) < (-1e-8 * max(1, max(abs(eig)))))
     stop("covariance not PSD")
   eig <- pmax(eig,0)
   if(any(v<0))stop("negative marginal variance")
