@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 180
     env:
       R_KEEP_PKG_SOURCE: 'yes'
-      D2_REPS: ${{ github.event_name == 'pull_request' && '2' || inputs.replicates || '50' }}
+      D2_REPS: ${{ github.event_name == 'pull_request' && '50' || inputs.replicates || '50' }}
     steps:
       - name: Checkout reproducible revision
         uses: actions/checkout@v4
