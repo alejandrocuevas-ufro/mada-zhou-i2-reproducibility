@@ -212,8 +212,12 @@ run_binomial <- function(counts) {
     return(o)
   }
   for(nm in names(derived))o[[nm]] <- derived[[nm]]
+  # A singular random-effects covariance is a *substantive outcome*;
+  # lme4's "boundary (singular) fit" warning is NOT an optimizer failure.
+  # Keep singular fits and their I2 values in the convergence denominator.
+  actual_failures <- messages[!grepl("boundary \\(singular\\) fit", messages)]
   o$status <- if((!is.na(o$optimizer_code) && o$optimizer_code != 0L) ||
-                  nzchar(o$optimizer_messages))"nonconverged" else "ok"
+                  length(actual_failures)>0L)"nonconverged" else "ok"
   o
 }
 
