@@ -38,8 +38,8 @@ jobs:
     timeout-minutes: 180
     env:
       R_KEEP_PKG_SOURCE: 'yes'
-      D3_REPS: ${{ github.event_name == 'pull_request' && '1' || inputs.reps || '20' }}
-      D3_QUADS: ${{ github.event_name == 'pull_request' && '1,5,9' || inputs.quadrature || '1,5,9,13' }}
+      D3_REPS: ${{ github.event_name == 'pull_request' && '20' || inputs.reps || '20' }}
+      D3_QUADS: ${{ github.event_name == 'pull_request' && '1,5,9,13' || inputs.quadrature || '1,5,9,13' }}
       D3_SCENARIOS: ${{ inputs.scenarios || '' }}
     steps:
       - uses: actions/checkout@v4
