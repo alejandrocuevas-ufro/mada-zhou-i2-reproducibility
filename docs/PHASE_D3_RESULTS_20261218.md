@@ -54,3 +54,41 @@ at all finite parameter values. Consequently, an exactly singular fitted covaria
 ## 5. Current conclusion
 
 The D3 numerical pilot demonstrates **material method sensitivity**, not yet a verified stand-alone Laplace integration artifact. A definitive recommendation about boundary heterogeneity requires **both** checking the finite-parameter constraint and resolving the likelihood at the truly singular boundary. Until those tests pass, do not recommend replacing lme4 with GLMMadaptive merely because the latter returns fewer exactly singular matrices.
+
+## 6. Within-program Laplace vs AGHQ: 700 fitted models, 20 matching replicates
+
+**Run:** [50396129503](https://github.com/alejandrocuevas-ufro/mada-zhou-i2-reproducibility/actions/runs/50396129503), [artifact 17272016460](https://github.com/alejandrocuevas-ufro/mada-zhou-i2-reproducibility/actions/runs/50396129503/artifacts/17272016460). Exactly the original D3 20 datasets in all seven scenarios. Models: lme4 Laplace, and GLMMadaptive with nAGQ=1/5/9/13. All 700 attempted fits generated rows; successful by method: lme4 140/140, GLMMadaptive q1 139/140, q5 135/140, q9 135/140, q13 136/140. Failures are retained, not treated as observed zeros.
+
+| True rho, K, nD/nND | Population I² | lme4 Laplace median I² | GLMMadaptive q1 median I² | GLMMadaptive q13 median I² |
+|---|---:|---:|---:|---:|
+| 0, 6, 50/50 | 77.11% | 53.65% | 63.48% | 54.13% |
+| .99, 6, 50/50 | 32.21% | ≈0% | 44.01% | 22.92% (16/20 converged) |
+| .90, 160, 50/50 | 59.49% | 54.1% | 56.4% | 55.0% |
+| .99, 160, 50/50 | 32.21% | ≈0% | **50.89%** | **28.47%** |
+| 1, 160, 50/50 | **0%** | ≈0% | **49.40%** | **22.77%** |
+| .99, 160, 150/500 | 72.24% | ~74.2% | ~78.4% (19/20 converged) | ~74.8% |
+
+### Interpretation
+
+**Same-package integration effect:** for rho=.99,K=160,50/50, the median within-GLMMadaptive paired difference |I²(q1)-I²(q13)| is **26.22 percentage points**; the median absolute log-likelihood difference is 6.71 units (the log-likelihood objective is approximated differently at different quadrature orders). At true rho=1,K=160, the corresponding median |delta I²| is 25.55 percentage points, median abs delta log-likelihood 6.26. Thus one-point Laplace is substantially different from higher-order integration **even while holding the package and log-Cholesky parameterization fixed**. This is genuine integration-order *sensitivity*, not necessarily pure numerical integration bias, because optima can differ.
+
+**Between-program parameterization effect:** lme4 Laplace is almost singular on 16/20 true rho=.99 K160 datasets while GLMMadaptive q1 has 0/20 I²<5% and median I² 50.89%. Therefore the initially observed discrepancy cannot be ascribed to Laplace alone; parameter space and optimizer play major roles.
+
+**Curvature caveat:** one GLMMadaptive q1 fit under true rho=.99 K6 had negative minimum Hessian eigenvalue <−3000 although marked `ok`. A converged model object does not guarantee a local maximum; Hessian and boundary diagnostics must accompany all rates.
+
+## 7. Independent exact-rank-one boundary likelihood: five previous replicates per difficult scenario
+
+**Run:** [50397452881](https://github.com/alejandrocuevas-ufro/mada-zhou-i2-reproducibility/actions/runs/50397452881), [artifact 17270358836](https://github.com/alejandrocuevas-ufro/mada-zhou-i2-reproducibility/actions/runs/50397452881/artifacts/17270358836). Same previous D3 seeds, no new Monte Carlo datasets. Independently maximized rho=+1 and rho=−1 boundary-specific likelihoods via 1D binomial-normal Gaussian-Hermite integration at 201 nodes; max 101-vs201 absolute logLik discrepancy among winning boundary models ≈0.0011.
+
+The best singular solution always had rho=+1 in these 10 datasets. Comparing the exact-rank-one maximum to the GLMMadaptive q21 interior solution:
+
+| True population rho | Boundary logLik higher by >0.05 | Interior AGHQ21 logLik higher by >0.05 | Ambiguous absolute difference ≤0.05 |
+|---|---:|---:|---:|
+| +0.99 | 3/5 | 1/5 | 1/5 |
+| +1.00 | 3/5 | 2/5 | 0/5 |
+
+Examples: true rho=.99, replicate2, rank-one minus AGHQ21 logLik +0.2238, favoring the exact rank-one fit; replicate4, −3.0977, favoring a strictly interior fit. True rho=1, replicate2 +0.1647 (boundary favored), replicate4 −2.7988 (interior favored). This is possible under finite binomial sampling even if the *population* covariance has rank one, but numerical approximations and optimization still require cross-verification.
+
+**Critical caveat:** a boundary log-likelihood above the computed interior fit does not establish that *no* better interior solution exists; it shows the reported interior fit has not beaten a valid boundary candidate. Furthermore, AGHQ21 log-likelihood is an approximation and 101/201 GH checks validate the rank-one side only. These are likelihood comparisons, NOT inferential hypothesis tests of covariance rank.
+
+**The remaining D3 gate:** numerical convergence of q13, q17 and q21 on all 20 fixed matched replicates is required before declaring D3 resolved. Until then, do not recommend a default model based solely on fewer singular fits.
