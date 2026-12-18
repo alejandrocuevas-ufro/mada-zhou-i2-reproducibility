@@ -57,3 +57,23 @@ The GitHub workflow \`.github/workflows/r-phase-d3-common-objective.yml\` runs t
 
 - [GLMMadaptive mixed_model API](https://drizopoulos.github.io/GLMMadaptive/reference/mixed_model.html): initial_values supplies fixed betas and covariance matrix D; optimizer methods available.
 - [GLMMadaptive numerical optimization and integration vignette](https://drizopoulos.github.io/GLMMadaptive/articles/Optimization.html): adaptive GH and the hybrid EM/quasi-Newton algorithm.
+
+## Verified common-objective example: rho_true=.99, K=160, 50/50, replicate 2
+
+[Smoke GitHub Actions run 50400153567](https://github.com/alejandrocuevas-ufro/mada-zhou-i2-reproducibility/actions/runs/50400153567) passed with successful extraction and independent re-evaluation of all six interior fits plus two exact rank-one signs. All methods use precisely the same 160 synthetic study 2×2 tables, originally generated in Phase C/D1.
+
+| Fitted candidate | Independent GH101 log likelihood | Fitted Zhou I² |
+|---|---:|---:|
+| GLMMadaptive AGHQ21, default start | −918.372351 | 23.769% |
+| GLMMadaptive AGHQ21, warm AGHQ13 start | −918.292264 | 20.116% |
+| GLMMadaptive AGHQ21, near-rho=1 initialisation | −918.153469 | 4.536% |
+| lme4 Laplace, rank-one fitted covariance | −918.148595 | ≈0% |
+| Exact rho=+1 rank-one, GH201 independent likelihood | **−918.148298** | **0%** |
+
+The best reported GLMMadaptive q21 likelihood was raised by ≈0.219 units by changing the starting covariance. Its standard q21 fit had a formally positive Hessian minimum, demonstrating that an apparently converged local solution is not enough to establish the maximum of the full likelihood. The rank-one model was only ~0.005 higher than the best near-boundary GLMMadaptive fit; the boundary decision is therefore numerically delicate, unlike the material optimiser-start discrepancy.
+
+Independent Python likelihood re-evaluation agreed with the R standard-normal GH101 calculation to **0.000131 absolute log-likelihood units at most** for this dataset. An independent Python L-BFGS-B fit with 101-node 2D Gaussian quadrature reached **−918.148480**, rho_hat≈0.999999775; this is within **0.000182** of the independent exact-rank-one GH201 optimum. The fitted-rho identification is effectively boundary-flat for this replicate. The Python calculation is an independent numerical cross-check, not proof of a global MLE.
+
+**Correct interpretation:** The original q21 default solution was suboptimal among tried starts; once improved, the interior-versus-boundary distinction becomes practically negligible for these data. Consequently neither its I²=23.77% nor an exact zero should be reported uncritically as a uniquely identified measure of latent heterogeneity.
+
+**Next validation gate:** the same test is currently configured for the prespecified original D3 replicas 2,4,8,13 in both true rho=.99 and 1 populations, [run 50400617535](https://github.com/alejandrocuevas-ufro/mada-zhou-i2-reproducibility/actions/runs/50400617535). The full analysis should only be summarized when completed and all numerics extracted. A reproducible workflow does not imply that an ongoing job has finished.
