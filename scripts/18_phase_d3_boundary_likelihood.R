@@ -43,6 +43,12 @@ normal_quadrature <- function(q){
   weights <- eg$vectors[1,]^2
   ord <- order(nodes)
   nodes <- nodes[ord];weights <- weights[ord]
+  # Eigenvector end components for very distant GH nodes can underflow
+  # to exactly zero at n>=61; they have negligible Gaussian mass.
+  # Drop only *zero* weights before taking log and renormalise.
+  keep <- weights>0
+  nodes <- nodes[keep];weights <- weights[keep]
+  weights <- weights/sum(weights)
   stopifnot(abs(sum(weights)-1)<1e-12,
             abs(sum(weights*nodes^2)-1)<1e-10,
             abs(sum(weights*nodes^4)-3)<1e-9,
