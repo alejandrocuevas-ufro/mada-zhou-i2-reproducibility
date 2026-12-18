@@ -93,3 +93,11 @@ Matching seed streams:
     D3_REPS=20 D3_SCENARIOS=rho099_K160_low,rho1_K160_low D3_QUADS=9,13,17,21 Rscript scripts/17_test_phase_d3.R
 
 Archive/move phase_D3_outputs between runs to prevent overwriting. GitHub Actions retains separate run artifacts. Later confirmatory analysis should also evaluate common-parameter likelihood quadrature error and alternate optimizer initializations.
+
+### Structural confounding found in the package source
+
+**Critical caution:** GLMMadaptive parameterizes the random-effects covariance through **log-Cholesky diagonal factors**. In its source (`R/Functions.R`, `chol_transf()`), the diagonal entries are transformed with `exp(...)` and the covariance is reconstructed by `crossprod(mat)`. With finite parameters this enforces positive-definiteness rather than permitting exact rank deficiency. An exactly singular covariance is therefore not an ordinary finite parameter solution in GLMMadaptive. By contrast, lme4 may report genuine boundary solutions with a zero Cholesky factor.
+
+Source: [GLMMadaptive chol_transf, lines around 1626–1655](https://github.com/drizopoulos/GLMMadaptive/blob/master/R/Functions.R), and [package documentation on log-Cholesky scaling](https://drizopoulos.github.io/GLMMadaptive/articles/Methods.html).
+
+Consequently, **the dramatic reduction in exact rank-deficient matrices between lme4 and GLMMadaptive cannot by itself be credited to quadrature accuracy**: the methods differ in parameter space and optimizer. The rho=1 true-singular positive control is indispensable. Within-GLMMadaptive nAGQ=1/5/9/13 comparisons and 17/21-point extrapolation now become a necessary diagnostic, but they do not estimate the boundary likelihood itself. A definitive boundary comparison requires an integration method/likelihood that permits rank-one covariance, plus profile likelihood or common-parameter objective evaluation. D3 must not be called complete until this distinction is resolved.
