@@ -70,3 +70,34 @@ GitHub Actions: .github/workflows/r-phase-d3.yml. Five files in phase_D3_outputs
 - Ju K et al. Laplace approximation, penalized quasi-likelihood, and adaptive Gauss–Hermite quadrature for GLMMs: meta-analysis of binary outcome with sparse data. BMC Medical Research Methodology 2020;20:152. https://doi.org/10.1186/s12874-020-01035-6
 - GLMMadaptive API: https://drizopoulos.github.io/GLMMadaptive/reference/mixed_model.html
 - lme4 API: https://lme4.github.io/lme4/reference/glmer.html
+
+## D3 numerical stability follow-up, 18 December 2026
+
+The full 20-replicate pilot finished ([run 50135494212](https://github.com/alejandrocuevas-ufro/mada-zhou-i2-reproducibility/actions/runs/50135494212), artifact 17155847100). All 560 attempted fits were returned. Lme4 Laplace 140/140, AGHQ5 135/140, AGHQ9 135/140, AGHQ13 136/140 classified converged; AGHQ nonconvergence was concentrated in K=6 (particularly rho=.99). This is not publication-precision Monte Carlo.
+
+Two crucial diagnostics:
+- rho=.99,K=160,50/50: I²<5% in 16/20 lme4 Laplace versus **0/20** AGHQ13. AGHQ13 median I²≈28.47%; generating I²≈32.21%. However q9 vs q13 differs by median **2.38 I² percentage points** and up to **16.5 points** in one dataset; integration stabilization is incomplete.
+- rho=1,K=160,50/50 (truly singular population): lme4 Laplace median I²≈0 but AGHQ13 median I²≈22.77%; q9 vs q13 median difference≈1.14 I² percentage points, with max≈17.3. These finite-K findings do not establish AGHQ13 inconsistency.
+
+### Why the next computation is not more Monte Carlo
+
+To distinguish integration from differences between fitting programs, refit the **existing 20 replicates**, generating no new Monte Carlo samples, at these quadrature orders:
+1. GLMMadaptive nAGQ=1 (within-package Laplace comparator), alongside nAGQ=5,9,13 for seven scenarios.
+2. GLMMadaptive nAGQ=9,13,17,21 for only rho=.99/1 and K=160 in the low-precision scheme.
+
+The main tests are same-package nAGQ=1 vs nAGQ=13 and convergence of model parameters and log-likelihood between nAGQ=13,17,21. If the latter is not stable, D3 remains open.
+
+Matching seed streams:
+
+    D3_REPS=20 D3_QUADS=1,5,9,13 Rscript scripts/17_test_phase_d3.R
+    D3_REPS=20 D3_SCENARIOS=rho099_K160_low,rho1_K160_low D3_QUADS=9,13,17,21 Rscript scripts/17_test_phase_d3.R
+
+Archive/move phase_D3_outputs between runs to prevent overwriting. GitHub Actions retains separate run artifacts. Later confirmatory analysis should also evaluate common-parameter likelihood quadrature error and alternate optimizer initializations.
+
+### Structural confounding found in the package source
+
+**Critical caution:** GLMMadaptive parameterizes the random-effects covariance through **log-Cholesky diagonal factors**. In its source (`R/Functions.R`, `chol_transf()`), the diagonal entries are transformed with `exp(...)` and the covariance is reconstructed by `crossprod(mat)`. With finite parameters this enforces positive-definiteness rather than permitting exact rank deficiency. An exactly singular covariance is therefore not an ordinary finite parameter solution in GLMMadaptive. By contrast, lme4 may report genuine boundary solutions with a zero Cholesky factor.
+
+Source: [GLMMadaptive chol_transf, lines around 1626–1655](https://github.com/drizopoulos/GLMMadaptive/blob/master/R/Functions.R), and [package documentation on log-Cholesky scaling](https://drizopoulos.github.io/GLMMadaptive/articles/Methods.html).
+
+Consequently, **the dramatic reduction in exact rank-deficient matrices between lme4 and GLMMadaptive cannot by itself be credited to quadrature accuracy**: the methods differ in parameter space and optimizer. The rho=1 true-singular positive control is indispensable. Within-GLMMadaptive nAGQ=1/5/9/13 comparisons and 17/21-point extrapolation now become a necessary diagnostic, but they do not estimate the boundary likelihood itself. A definitive boundary comparison requires an integration method/likelihood that permits rank-one covariance, plus profile likelihood or common-parameter objective evaluation. D3 must not be called complete until this distinction is resolved.
