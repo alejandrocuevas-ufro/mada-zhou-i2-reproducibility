@@ -4,7 +4,7 @@
 
 ## 1. Reproducible computations and fit outcomes
 
-Seven D2 scenarios, 20 matched 2×2 datasets/scenario, Laplace via lme4 and AGHQ of 5/9/13 points via GLMMadaptive: **560 model fits attempted; 546 classified converged**. By method: 140/140 lme4, 135/140 AGHQ5, 135/140 AGHQ9, 136/140 AGHQ13. Nonconvergence in AGHQ was concentrated in few-study scenarios; no missing replicate was silently counted as a normal I².
+Seven D2 scenarios, 20 matched 2×2 datasets/scenario, Laplace via lme4 and AGHQ of 5/9/13 points via GLMMadaptive: **560 model fits attempted; 546 classified converged**. By method: 140/140 lme4, 135/140 AGHQ5, 135/140 AGHQ9, 136/140 AGHQ13. Nonconvergence in AGHQ was concentrated in few-study scenarios; no missing replicate was silently counted as a normal I². **Extra curvature diagnostic:** one AGHQ5 fit (true rho=.99, K=160, 150/500, replicate 15) reported status `ok` but a negative Hessian minimum eigenvalue (−0.0731), so an optimizer success flag is not sufficient to establish a local maximum. It is preserved in the raw table and must be investigated or separately excluded in curvature-sensitive analyses.
 
 | Scenario, original study sizes | Population I² | lme4 Laplace low I² (<5%) | AGHQ13 low I² (<5%) | Median fitted I², AGHQ13 |
 |---|---:|---:|---:|---:|
