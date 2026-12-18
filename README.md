@@ -109,3 +109,7 @@ The new [Phase B empirical stability protocol](docs/PHASE_B_REITSMA_STABILITY.md
 ## Phase D3: bivariate numerical integration sensitivity
 
 [Phase D3 protocol](docs/PHASE_D3_NUMERICAL_INTEGRATION.md) evaluates whether the residual singular GLMM covariance solutions in Phase D2 respond to increased accuracy of 2D adaptive Gauss-Hermite integration. The [reproducible R script](scripts/17_phase_d3_quadrature.R) compares `lme4` Laplace with `GLMMadaptive` quadrature at 5/9/13 points using precisely matched 2x2 samples and the pre-existing D1 RNG streams. The [dedicated CI workflow](.github/workflows/r-phase-d3.yml) tests integration and uploads fitted I², rho, covariance eigenvalues, convergence, timing and quadrature-order stability. This study is exploratory until higher-replication validation.
+
+### Phase D3: validated numerical maxima
+
+[The Phase D3 maxima reliability audit](docs/PHASE_D3_MAXIMA_RESULTS_20261218.md) uses the same originally simulated 2×2 tables and independently re-evaluates likelihoods on 61/81/101-node tensor quadrature, comparing AGHQ multi-start interior candidates against exact rank-one GH201 boundary optima. The focused eight-dataset audit identifies six cases with boundary-adjacent likelihood plateaus and two with clearly favored strictly positive-definite interior solutions, and documents a corrected distinction between singular lme4 solutions and genuine interior maxima. [Methods and reproducibility](docs/PHASE_D3_MAXIMA_VALIDATION.md).

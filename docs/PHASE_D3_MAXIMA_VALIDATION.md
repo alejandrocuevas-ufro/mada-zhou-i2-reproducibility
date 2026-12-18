@@ -57,3 +57,13 @@ The GitHub workflow \`.github/workflows/r-phase-d3-common-objective.yml\` runs t
 
 - [GLMMadaptive mixed_model API](https://drizopoulos.github.io/GLMMadaptive/reference/mixed_model.html): initial_values supplies fixed betas and covariance matrix D; optimizer methods available.
 - [GLMMadaptive numerical optimization and integration vignette](https://drizopoulos.github.io/GLMMadaptive/articles/Optimization.html): adaptive GH and the hybrid EM/quasi-Newton algorithm.
+
+### Important boundary-vs-interior classification correction
+
+The first expanded 8-dataset run 50400617535 exposed an auditing problem: the `best_interior` label mistakenly included fitted lme4 solutions at **exactly singular covariance**, since it excluded only methods whose names began with `rank_one_`. The common-objective likelihood values remained numerically valid, but the earlier *classification label* was wrong.
+
+Correct rule: classify as a **strictly positive-definite interior candidate** only a solution with nonzero marginal covariance (I² > 1e-6), |rho_hat| < 1−1e-8, successful fit, and finite independently computed common log-likelihood. All lme4 boundary fits are classified separately, and their common likelihood can be cross-checked against the independently optimized exact rank-one model.
+
+For the four chosen replicates in each of the two true-rho populations, the independent exact singular candidate is compared with the **best genuinely interior** AGHQ or lme4 fit. This corrected separation is essential: near-exact agreement between lme4 rank-one and independently optimized rank-one confirms numerical consistency of the *boundary* likelihood; it does not independently show an interior optimum equivalent to the boundary.
+
+This correction does not change the actual fitted parameters, the 8×8 model outcomes, or the conclusion that some default GLMMadaptive fits are suboptimal under a common high-precision likelihood. It only prevents treating one singular fit as evidence about the best interior fit.
