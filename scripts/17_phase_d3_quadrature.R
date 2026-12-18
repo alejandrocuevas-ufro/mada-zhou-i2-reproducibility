@@ -16,8 +16,8 @@ if (length(N_REPS)!=1L || is.na(N_REPS) || N_REPS<1 || N_REPS>500L)
   stop("D3_REPS must be 1..500")
 quad_txt <- Sys.getenv("D3_QUADS","5,9,13")
 Q <- suppressWarnings(as.integer(strsplit(quad_txt,",",fixed=TRUE)[[1]]))
-if (anyNA(Q) || any(Q<3L | Q>19L) || length(unique(Q))!=length(Q))
-  stop("D3_QUADS must be unique integer values from 3 to 19")
+if (anyNA(Q) || any(Q<1L | Q>25L) || length(unique(Q))!=length(Q))
+  stop("D3_QUADS must be unique integer values from 1 to 25")
 Q <- sort(Q)
 D3_mu <- c(2.0997,-1.2637)
 D3_sd <- c(1.1746,.6381)
@@ -45,6 +45,16 @@ population_I2 <- function(rho,nD,nND){
 }
 scenarios$population_I2 <- mapply(population_I2,
   scenarios$rho_true,scenarios$nD,scenarios$nND)
+# Optional targeted deep-accuracy probe. Never alter random-number streams:
+# each replicate's seed depends on scheme and replicate, not on scenario order.
+target <- trimws(strsplit(Sys.getenv("D3_SCENARIOS",""),",",fixed=TRUE)[[1]])
+target <- target[nzchar(target)]
+if (length(target)) {
+  if(!all(target %in% scenarios$scenario))
+    stop("D3_SCENARIOS contains unknown scenario labels")
+  scenarios <- scenarios[scenarios$scenario %in% target,,drop=FALSE]
+  rownames(scenarios) <- NULL
+}
 write.csv(scenarios,file.path(outdir,"D3_design.csv"),row.names=FALSE)
 
 prepare_long <- function(counts){
