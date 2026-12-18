@@ -298,8 +298,20 @@ write.csv(counts_df,file.path(outdir,"D3_selected_counts.csv"),row.names=FALSE)
 checks <- lapply(split(fits,list(fits$scenario,fits$replicate),drop=TRUE),
    function(x){
     rank <- x[grepl("^rank_one_",x$method) & x$status=="ok",,drop=FALSE]
-    inter <- x[!grepl("^rank_one_",x$method) & x$status=="ok" &
-               is.finite(x$common_logLik_101),,drop=FALSE]
+    # A singular lme4 fit is ALSO a boundary candidate, even when it did
+    # not come from the explicitly constrained rank-one optimizer. Do not
+    # label it "interior" simply because its method != rank_one_plus.
+    # The absolute correlation check excludes exact and roundoff-rank-one
+    # covariance; the positive I2 threshold additionally excludes cases
+    # with one estimated marginal variance collapsing to zero.
+    pd <- !grepl("^rank_one_",x$method) & x$status=="ok" &
+          is.finite(x$common_logLik_101) &
+          is.finite(x$rho_hat) & (abs(x$rho_hat)<1-1e-8) &
+          is.finite(x$I2) & (x$I2>1e-6)
+    inter <- x[pd,,drop=FALSE]
+    boundary_other <- x[!grepl("^rank_one_",x$method) &
+                          x$status=="ok" & !pd &
+                          is.finite(x$common_logLik_101),,drop=FALSE]
     if(!nrow(rank)||!nrow(inter))
       return(data.frame(scenario=x$scenario[1],
          replicate=x$replicate[1],n_interior=nrow(inter),
@@ -317,6 +329,9 @@ checks <- lapply(split(fits,list(fits$scenario,fits$replicate),drop=TRUE),
       GH81_101_max_abs=max(abs(inter$common_logLik_101-
                                inter$common_logLik_81)),
       rank_GH101_201_abs=abs(rankbest$delta_GH101_201),
+      nonrankone_boundary_candidates=nrow(boundary_other),
+      best_nonrankone_boundary_logLik=if(nrow(boundary_other))
+        max(boundary_other$common_logLik_101) else NA_real_,
       best_interior_I2=best$I2,
       best_interior_hessian_min=best$optim_hessian_min,
       stringsAsFactors=FALSE)
@@ -341,5 +356,7 @@ cat("\nStatuses\n");print(table(fits$method,fits$status))
 stopifnot(nrow(fits)>0, nrow(summary)==nrow(groups)*length(reps),
           all(is.finite(summary$rank_vs_best_interior)),
           all(is.finite(summary$GH81_101_max_abs)),
-          all(is.finite(summary$rank_GH101_201_abs)))
+          all(is.finite(summary$rank_GH101_201_abs)),
+          all(summary$best_interior_I2>1e-6),
+          all(summary$n_interior>=1L))
 cat("PASS: full common-objective likelihood evaluations and boundary comparison\n")
