@@ -13,10 +13,10 @@ Seven D2 scenarios, 20 matched 2×2 datasets/scenario, Laplace via lme4 and AGHQ
 | True ρ=.99, K=6, 50/50 | 32.21% | 16/20 | 0/16 (4 nonconverged) | 22.92% |
 | True ρ=.9, K=160, 50/50 | 59.49% | 0/20 | 0/20 | 54.97% |
 | True ρ=.99, K=160, 50/50 | 32.21% | 16/20 | 0/20 | 28.47% |
-| True ρ=1, K=160, 50/50 | **0% (rank one)** | 0% group counts? see note | 0/20 | 22.77% |
+| True ρ=1, K=160, 50/50 | **0% (rank one)** | 17/20 | 0/20 | 22.77% |
 | True ρ=.99, K=160, 150/500 | 72.24% | 1/20 | 0/20 | 74.77% |
 
-**Note on rho=1:** the previous table's 'low I²' column is a *fitted-I²<5% frequency*, not a discordance event because the *true population I² is zero*. In that control, lme4 Laplace fitted I²<5% in 17/20. Correct denominator for last row is 0/20 AGHQ13.
+**Note on rho=1:** the table's 'low I²' column describes only the *fitted I²<5% frequency*, not an erroneous discordance: the true population index is zero and 17/20 lme4 results near zero are qualitatively expected.
 
 ## 2. Numerical quadrature is not yet stable in the hardest regimes
 
