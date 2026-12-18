@@ -57,8 +57,9 @@ normal_quadrature <- function(q){
 }
 gh61 <- normal_quadrature(61L)
 gh101 <- normal_quadrature(101L)
+gh201 <- normal_quadrature(201L)
 
-rankone_loglik <- function(par, counts, signrho, rule=gh101){
+rankone_loglik <- function(par, counts, signrho, rule=gh201){
   K <- nrow(counts);q <- length(rule$nodes)
   b <- par[1:2];s <- exp(par[3:4])
   if(any(!is.finite(c(b,s))))return(-Inf)
@@ -81,7 +82,7 @@ rankone_optimum <- function(counts,sgn){
                  c(mu[1]+.15,mu[2]-.15,log(sd_between)),
                  c(mu[1]-.15,mu[2]+.15,log(sd_between*.8)))
   tries <- lapply(starts,function(start){
-    tryCatch(optim(start,fn=function(p)-rankone_loglik(p,counts,sgn,gh101),
+    tryCatch(optim(start,fn=function(p)-rankone_loglik(p,counts,sgn,gh201),
           method="L-BFGS-B",lower=c(-8,-8,-4,-4),
           upper=c(8,8,2,2),
           control=list(maxit=300,factr=1e8)),
@@ -89,17 +90,18 @@ rankone_optimum <- function(counts,sgn){
   })
   fit <- Filter(function(x)!inherits(x,"error")&&is.finite(x$value),tries)
   if(!length(fit))return(data.frame(rankone_sign=sgn,status="error",
-    logLik_101=NA_real_,logLik_61=NA_real_,quadrature_gap=NA_real_,
+    logLik_201=NA_real_,logLik_101=NA_real_,logLik_61=NA_real_,quadrature_gap=NA_real_,
     converged=FALSE,beta_Se=NA_real_,beta_FPR=NA_real_,
     sd_Se=NA_real_,sd_FPR=NA_real_))
   vals <- vapply(fit,function(x)x$value,numeric(1))
   o <- fit[[which.min(vals)]]
+  ll_201 <- rankone_loglik(o$par,counts,sgn,gh201)
   ll_101 <- rankone_loglik(o$par,counts,sgn,gh101)
   ll_61 <- rankone_loglik(o$par,counts,sgn,gh61)
   data.frame(rankone_sign=sgn,
     status=if(o$convergence==0)"ok" else "nonconverged",
-    logLik_101=ll_101,logLik_61=ll_61,
-    quadrature_gap=ll_101-ll_61,
+    logLik_201=ll_201,logLik_101=ll_101,logLik_61=ll_61,
+    quadrature_gap=ll_201-ll_101,
     converged=(o$convergence==0),
     beta_Se=o$par[1],beta_FPR=o$par[2],
     sd_Se=exp(o$par[3]),sd_FPR=exp(o$par[4]))
@@ -159,23 +161,23 @@ for(ss in seq_len(nrow(scenarios))){
       ranks[[length(ranks)+1L]] <- v
     }
     best_rank <- rankfits[[which.max(vapply(rankfits,function(x)
-      x$logLik_101,numeric(1)))]]
+      x$logLik_201,numeric(1)))]]
     a13 <- aghq[[1]];a21 <- aghq[[2]]
     comparisons[[idx]] <- data.frame(
       scenario=sc$scenario,replicate=rep,seed=pool$seed,
       rankone_sign=best_rank$rankone_sign,
-      ll_rankone=best_rank$logLik_101,
-      quad61vs101=best_rank$quadrature_gap,
+      ll_rankone=best_rank$logLik_201,
+      quad101vs201=best_rank$quadrature_gap,
       ll_aghq13=a13$logLik,ll_aghq21=a21$logLik,
       aghq13_status=a13$status,aghq21_status=a21$status,
-      ll_rankone_minus_aghq21=best_rank$logLik_101-a21$logLik,
+      ll_rankone_minus_aghq21=best_rank$logLik_201-a21$logLik,
       ll_aghq21_minus_aghq13=a21$logLik-a13$logLik,
       rho_aghq21=a21$rho_hat,I2_aghq21=a21$I2)
     idx <- idx+1L
     cat(sc$scenario,rep,
         "best singular rho",best_rank$rankone_sign,
-        "rankoneLL - AGHQ21LL",round(best_rank$logLik_101-a21$logLik,5),
-        "GH error 61vs101",round(best_rank$quadrature_gap,6),"\n")
+        "rankoneLL - AGHQ21LL",round(best_rank$logLik_201-a21$logLik,5),
+        "GH error 101vs201",round(best_rank$quadrature_gap,6),"\n")
     flush.console()
   }
 }
@@ -183,13 +185,13 @@ rank_df <- do.call(rbind,ranks);cmp <- do.call(rbind,comparisons)
 write.csv(rank_df,file.path(outdir,"D3_rankone_maxlik.csv"),row.names=FALSE)
 write.csv(cmp,file.path(outdir,"D3_rankone_vs_AGHQ.csv"),row.names=FALSE)
 capture.output({
-  cat("D3 boundary likelihood audit. GH normal nodes: 61,101.\n")
+  cat("D3 boundary likelihood audit. GH normal nodes: 61,101,201.\n")
   cat("All counts reuse D1/D2/D3 RNG stream 20261015; n_rep:",n_rep,"\n")
   print(sessionInfo())
 },file=file.path(outdir,"sessionInfo.txt"))
 cat("\nD3 boundary-likelihood comparison\n")
 print(cmp[,c("scenario","replicate","rankone_sign",
-            "quad61vs101","ll_rankone_minus_aghq21",
+            "quad101vs201","ll_rankone_minus_aghq21",
             "ll_aghq21_minus_aghq13","rho_aghq21","I2_aghq21")],
       digits=6,row.names=FALSE)
 
@@ -199,6 +201,6 @@ print(cmp[,c("scenario","replicate","rankone_sign",
 stopifnot(nrow(cmp)==nrow(scenarios)*n_rep,
           all(is.finite(cmp$ll_rankone)),
           all(is.finite(cmp$ll_aghq21)),
-          all(abs(cmp$quad61vs101)<0.025),
+          all(abs(cmp$quad101vs201)<0.005),
           all(cmp$aghq21_status=="ok"))
 cat("PASS: independent rank-one GH likelihood compared against interior AGHQ21.\n")
