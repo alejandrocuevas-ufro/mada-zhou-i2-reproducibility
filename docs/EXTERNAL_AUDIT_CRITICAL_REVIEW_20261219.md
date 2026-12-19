@@ -14,7 +14,7 @@ An independent Python/SciPy two-dimensional binomial-normal ML calculation, with
 
 The so-called hemorrhagic K=4 dataset mixes **three TCCS study arms and Sarwal 2022 POCUS B-mode**. The independent binomial ML estimate is close to rho=+1 with I²≈0, consistent with the audit, but K=4 and technology mixing preclude a strong diagnostic headline. Describe the mixed subgroup correctly.
 
-The auditor's exact binomial profile claim about a broad rho range (−1 to +0.3) is plausible, but not independently reprofiled. Do not call a descriptive profile range a calibrated confidence interval. Correct the empirical TCCS illustration, making it a demonstration of *specification sensitivity*.
+The auditor's qualitative claim about a broad exact-binomial rho profile is **supported in part**, but "almost equally likely from −1 to +0.3" is too strong. An independent fixed-rho profile optimized all nuisance parameters under a direct binomial-normal likelihood using GH51: relative deviances at rho≈−1,−0.9,−0.7584,−0.5,0,+0.3 were 0.549,0.156,0,0.299,1.955,3.693, respectively. The +0.3 value is therefore substantially less supported than the optimum (relative likelihood about exp(−3.693/2)=0.158) although precision remains weak. The profile is descriptive, NOT a calibrated 95% confidence interval. Correct the empirical TCCS illustration, making it a demonstration of specification sensitivity.
 
 ### 3. D3 numerical maxima — strong correction, but an excessive categorical claim
 
