@@ -1,0 +1,3 @@
+"scenario","rho_true","K","nD","nND","scheme_id","population_I2"
+"rho099_K160_low",0.99,160,50,50,1,0.322121265808621
+"rho1_K160_low",1,160,50,50,1,0

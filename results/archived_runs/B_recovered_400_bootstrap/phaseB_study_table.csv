@@ -1,0 +1,9 @@
+"article","group","study_arm","TP","FP","TN","FN","N","family","nD","nND","sensitivity","specificity","has_zero"
+"Pinto-Villalba 2026","TCCS – isquémico","Camerlingo 1993",20,2,18,5,45,"Camerlingo 1993",25,20,0.8,0.9,FALSE
+"Pinto-Villalba 2026","TCCS – isquémico","Seidel 1995 (isquémico)",25,2,10,11,48,"Seidel 1995 (isquémico)",36,12,0.694444444444444,0.833333333333333,FALSE
+"Pinto-Villalba 2026","TCCS – isquémico","Postert 1998",11,0,9,0,20,"Postert family",11,9,1,1,TRUE
+"Pinto-Villalba 2026","TCCS – isquémico","Postert 1999",44,3,4,23,74,"Postert family",67,7,0.656716417910448,0.571428571428571,FALSE
+"Pinto-Villalba 2026","TCCS – isquémico","Madkour 2009",13,8,3,5,29,"Madkour 2009",18,11,0.722222222222222,0.272727272727273,FALSE
+"Pinto-Villalba 2026","TCCS – isquémico","Bar 2010",22,2,7,0,31,"Bar 2010",22,9,1,0.777777777777778,TRUE
+"Pinto-Villalba 2026","TCCS – isquémico","Schlachetzki 2012",9,1,75,1,86,"Schlachetzki 2012",10,76,0.9,0.986842105263158,FALSE
+"Pinto-Villalba 2026","TCCS – isquémico","Herzberg 2014",11,1,71,3,86,"Herzberg 2014",14,72,0.785714285714286,0.986111111111111,FALSE
