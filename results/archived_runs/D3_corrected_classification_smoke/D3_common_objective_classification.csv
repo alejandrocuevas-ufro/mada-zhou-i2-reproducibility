@@ -1,0 +1,2 @@
+"scenario","replicate","n_interior","rank_vs_best_interior","best_interior","GH61_101_max_abs","GH81_101_max_abs","rank_GH101_201_abs","nonrankone_boundary_candidates","best_nonrankone_boundary_logLik","best_interior_I2","best_interior_hessian_min"
+"rho099_K160_low",2,5,0.00517088342849092,"AGHQ_21_near_boundary_start",0.00842470394343309,0.00196611439002936,0.00017349614597606,1,-918.148594799153,0.0453589401588667,0.0200366126047019

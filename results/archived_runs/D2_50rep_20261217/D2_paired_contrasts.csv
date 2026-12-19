@@ -1,0 +1,8 @@
+"scenario","n_pair_total","n_both_converged","n_excluded","mean_paired_difference_I2","mean_paired_difference_rank_deficient","mean_paired_difference_discordance"
+"rho0_K6_low",50,50,0,0.0561529396804099,-0.08,-0.1
+"rho0_K20_low",50,50,0,0.0298358970768229,0,0
+"rho099_K6_low",50,50,0,0.0554096450840057,-0.06,-0.1
+"rho09_K160_low",50,50,0,0.172934109803173,-0.2,-0.2
+"rho099_K160_low",50,50,0,0.118560496364644,-0.32,-0.32
+"rho1_K160_low",50,50,0,0.065334216746538,-0.18,0
+"rho099_K160_high",50,50,0,0.0573684505602898,-0.06,-0.06

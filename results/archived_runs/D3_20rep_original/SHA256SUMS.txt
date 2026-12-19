@@ -1,0 +1,5 @@
+7f63805693e1b5ca82a63bf18ccc1fc5ffa0912152d4bcf0778a1b8f3221ee5d  ./D3_all_fits.csv
+2145f94e6426745838f42d43d57c7938a48cba671b88abc072c5469d969e1029  ./D3_design.csv
+c1d6dd4704300a74a0ae50b09ba9c75b642841116f8a6ef9f05dcb59c3d4d641  ./D3_quadrature_stability.csv
+d43b81ad319f5ffe9bdebf7276de287cd47f0bfcc5cbf740086f1b5a5eff3ba1  ./D3_summary.csv
+f5cedb31700413060eab5f8abce0c6597700bda4ac05dc2ea92e8c3c870d66d1  ./sessionInfo.txt
