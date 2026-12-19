@@ -1,0 +1,146 @@
+name: Archive original DTA research results permanently
+
+'on':
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/archive-research-data.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  archive-all-phases:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R_KEEP_PKG_SOURCE: 'yes'
+      PHASE_B_BOOTSTRAP: '400'
+      PHASE_C_REPS: '100'
+    steps:
+      - name: Checkout known reproducible state
+        uses: actions/checkout@v4
+
+      - name: Create permanent archive branch and prepare metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c archive/research-data-20261219
+          mkdir -p results/archived_runs
+          cat > results/archived_runs/README.md <<'EOF'
+          # Preserved replicate-level results, December 2026
+          
+          These files are **not temporary GitHub Actions artifacts**. They are
+          version-controlled outputs committed in this branch and awaiting
+          a review/merge into main.
+          
+          Data are from *original successful* D2/D3 action runs (downloaded
+          before 2027-01-17), and reproducibly **regenerated** Phase B (400 bootstrap replicates
+          per method/unit, run 50484501674), plus deterministically regenerated
+          Phase C (100 datasets/scenario, 15,000 fitted models) from pinned mada 0.5.12,
+          the current version-controlled scripts and their recorded seeds.
+          B/C regenerated copies are not byte-for-byte guaranteed to match
+          expired October ZIPs; scientific summaries and run environments
+          must be compared and the difference disclosed.
+          
+          Check SHA256SUMS files in the individual folders before using
+          scientific evidence. Do not infer that a successful optimizer
+          proves covariance identification.
+          EOF
+
+      - name: Recover all available original D2/D3 artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          download() {
+            local run="$1" name="$2" destination="$3"
+            mkdir -p "results/archived_runs/${destination}"
+            gh run download "${run}" -n "${name}" -D "results/archived_runs/${destination}"
+            (cd "results/archived_runs/${destination}" &&
+               find . -type f ! -name SHA256SUMS.txt -print0 | sort -z |
+                  xargs -0 sha256sum > SHA256SUMS.txt)
+          }
+          download 50484501674 phase-b-reitsma-stability B_recovered_400_bootstrap
+          download 49970760884 phase-d2-bivariate-glmm D2_50rep_20261217
+          download 50135494212 phase-d3-aghq-comparison D3_20rep_original
+          download 50396129503 phase-d3-aghq-comparison D3_same_package_q1_q13
+          download 50396149947 phase-d3-aghq-comparison D3_highorder_q9_q21
+          download 50397452881 phase-d3-rankone-boundary-audit D3_rankone_5rep
+          download 50400617535 phase-d3-common-objective D3_maxima_8rep
+          download 50402053057 phase-d3-common-objective D3_corrected_classification_smoke
+          python - <<'PY'
+          import csv,pathlib
+          base=pathlib.Path('results/archived_runs')
+          def n(path):
+              with open(path,encoding='utf-8-sig') as f:
+                  return sum(1 for _ in csv.DictReader(f))
+          assert n(base/'B_recovered_400_bootstrap/phaseB_bootstrap_replicates.csv')==1600
+          assert n(base/'D2_50rep_20261217/D2_model_fits.csv')==1050
+          assert n(base/'D3_20rep_original/D3_all_fits.csv')==560
+          assert n(base/'D3_same_package_q1_q13/D3_all_fits.csv')==700
+          assert n(base/'D3_highorder_q9_q21/D3_all_fits.csv')==200
+          assert n(base/'D3_maxima_8rep/D3_common_objective_fits.csv')==64
+          print('PASS: regenerated B and original D2/D3 per-replicate archives verified')
+          PY
+
+      - name: Commit and push preserved originals before longer recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -f results/archived_runs
+          git commit -m "Archive original D2/D3 fit-level datasets, provenance and checksums"
+          git push -u origin HEAD:refs/heads/archive/research-data-20261219
+
+      - name: Set up R for deterministic B/C reconstruction
+        uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: 'release'
+          use-public-rspm: true
+
+      - name: Install pinned audited mada 0.5.12
+        shell: Rscript {0}
+        run: |
+          install.packages(c("remotes","mada"))
+          remotes::install_version("mada", version="0.5.12",
+                 repos="https://cloud.r-project.org",
+                 dependencies=FALSE,upgrade="never")
+          stopifnot(as.character(packageVersion("mada"))=="0.5.12")
+
+      - name: Reproduce expired Phase C archive (15,000 model fits)
+        shell: bash
+        run: |
+          set -euo pipefail
+          Rscript scripts/09_test_phase_c.R
+          python - <<'PY'
+          import csv
+          checks={'phaseC_replicate_results.csv':15000,
+                  'phaseC_scenario_summary.csv':150,
+                  'phaseC_design_population.csv':132}
+          for fn,expect in checks.items():
+              with open('phase_C_outputs/'+fn,encoding='utf-8-sig') as f:
+                  actual=sum(1 for _ in csv.DictReader(f))
+              assert actual==expect, (fn,actual,expect)
+          print('PASS: Phase C 15,000 replicates and 132 scenarios')
+          PY
+          mkdir -p results/archived_runs/C_reproduced_100_per_scenario
+          cp -a phase_C_outputs/. results/archived_runs/C_reproduced_100_per_scenario/
+          (cd results/archived_runs/C_reproduced_100_per_scenario &&
+             find . -type f ! -name SHA256SUMS.txt -print0 | sort -z |
+               xargs -0 sha256sum > SHA256SUMS.txt)
+          git add -f results/archived_runs/C_reproduced_100_per_scenario
+          git commit -m "Recover C: reproducible full 15,000 model-level fit records"
+          git push origin HEAD:refs/heads/archive/research-data-20261219
+
+      - name: Retain backup of archive job outputs even after workflow failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recovered-research-results-archive
+          path: results/archived_runs/
+          retention-days: 90
+          if-no-files-found: warn
