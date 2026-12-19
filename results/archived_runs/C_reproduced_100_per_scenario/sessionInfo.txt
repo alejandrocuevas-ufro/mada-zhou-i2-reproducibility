@@ -1,0 +1,36 @@
+Phase C Monte Carlo
+Seed: 20261015 
+Replicates per scenario: 100 
+Total scenarios: 132 
+Total attempted fits: 15000 
+Success: 15000 
+Failed: 0 
+Package mada: 0.5.12 
+R version 4.6.2 (2026-10-29)
+Platform: x86_64-pc-linux-gnu
+Running under: Ubuntu 26.04.1 LTS
+
+Matrix products: default
+BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
+LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
+
+locale:
+ [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
+ [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   
+ [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          
+[10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   
+
+time zone: UTC
+tzcode source: system (glibc)
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] mada_0.5.12         metafor_5.2-1       numDeriv_2016.8-1.1
+[4] metadat_1.6-0       Matrix_1.7-6        mvmeta_1.0.3       
+[7] ellipse_0.5.0       mvtnorm_1.5-0      
+
+loaded via a namespace (and not attached):
+[1] compiler_4.6.2 tools_4.6.2    mathjaxr_2.0-0 nlme_3.1-171   mixmeta_1.2.2 
+[6] grid_4.6.2     digest_0.6.39  stats4_4.6.2   lattice_0.23-1
