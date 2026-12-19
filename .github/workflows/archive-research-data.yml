@@ -61,8 +61,9 @@ jobs:
             local run="$1" name="$2" destination="$3"
             mkdir -p "results/archived_runs/${destination}"
             gh run download "${run}" -n "${name}" -D "results/archived_runs/${destination}"
-            find "results/archived_runs/${destination}" -type f -print0 |
-              sort -z | xargs -0 sha256sum > "results/archived_runs/${destination}/SHA256SUMS.txt"
+            (cd "results/archived_runs/${destination}" &&
+               find . -type f ! -name SHA256SUMS.txt -print0 | sort -z |
+                  xargs -0 sha256sum > SHA256SUMS.txt)
           }
           download 49970760884 phase-d2-bivariate-glmm D2_50rep_20261217
           download 50135494212 phase-d3-aghq-comparison D3_20rep_original
